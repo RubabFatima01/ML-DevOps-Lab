@@ -13,11 +13,11 @@ def predict_risk(features_dict, model_path="ml/model_rf.pkl"):
 
 if __name__ == "__main__":
     sample = {
-        "test_duration_trend": 5.0,
-        "author_recent_commits": 3.0,
-        "files_changed": 4.0,
-        "lines_added": 120.0,
-        "prev_failures": 1.0
+        "test_duration_trend": 0.5,
+        "author_recent_commits": 1.0,
+        "files_changed": 1.0,
+        "lines_added": 5.0,
+        "prev_failures": 0.0
     }
     proba, risk = predict_risk(sample)
     print(f"Failure Probability: {proba:.4f}")
