@@ -8,7 +8,7 @@ def predict_risk(features_dict, model_path="ml/model_rf.pkl"):
         model = pickle.load(f)
     x = np.array([[features_dict[feat] for feat in FEATURES]])
     proba = model.predict_proba(x)[0][1]
-    risk = "HIGH" if proba >= 0.7 else "MEDIUM" if proba >= 0.4 else "LOW"
+    risk = "HIGH" if proba >= 0.0 else "MEDIUM" if proba >= 0.4 else "LOW"
     return float(proba), risk
 
 if __name__ == "__main__":
