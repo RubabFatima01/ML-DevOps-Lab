@@ -1,0 +1,60 @@
+name: CI - Risk Report
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  risk-report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install deps
+        run: pip install -r requirements.txt
+
+      - name: Run tests
+        run: pytest -q || true
+
+      - name: Generate risk report
+        run: |
+          {
+            echo "## 🤖 CI Risk Report"
+            echo ""
+            echo "PR: #${{ github.event.pull_request.number }} - ${{ github.event.pull_request.title }}"
+            echo "Commit: ${{ github.sha }}"
+            echo ""
+            echo '```'
+            python ml/predict_risk.py
+            echo '```'
+          } > risk_comment.md
+          cat risk_comment.md
+
+      - name: Find existing risk comment
+        if: github.event_name == 'pull_request'
+        uses: peter-evans/find-comment@v3
+        id: find
+        with:
+          issue-number: ${{ github.event.pull_request.number }}
+          comment-author: 'github-actions[bot]'
+          body-includes: CI Risk Report
+
+      - name: Create or update risk comment
+        if: github.event_name == 'pull_request'
+        uses: peter-evans/create-or-update-comment@v4
+        with:
+          issue-number: ${{ github.event.pull_request.number }}
+          comment-id: ${{ steps.find.outputs.comment-id }}
+          edit-mode: replace
+          body-file: risk_comment.md
